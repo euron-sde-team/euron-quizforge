@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Euron QuizForge — text to quiz</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Euron <span>QuizForge</span></h1>
+    <nav>
+      <a href="#create" class="active" data-view="create">Create</a>
+      <a href="#review" data-view="review">Review</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- CREATE -->
+  <section id="view-create">
+    <h2>Turn any text into a quiz</h2>
+    <p class="sub">Paste notes or an article. Euron QuizForge drafts multiple-choice questions; you review and publish.</p>
+    <form id="create-form">
+      <label>Quiz title
+        <input type="text" id="q-title" placeholder="e.g. Biology Chapter 3" maxlength="120">
+      </label>
+      <label>Source text
+        <textarea id="q-text" rows="10" placeholder="Paste your notes or article text here..." required></textarea>
+      </label>
+      <div class="row">
+        <label>Questions
+          <input type="number" id="q-count" min="1" max="20" value="5">
+        </label>
+        <button type="submit">Generate quiz</button>
+      </div>
+      <p id="create-error" class="error" hidden></p>
+    </form>
+  </section>
+
+  <!-- REVIEW -->
+  <section id="view-review" hidden>
+    <h2>Quizzes</h2>
+    <p class="sub">Review drafts, edit questions, then publish for students.</p>
+    <div id="quiz-list"></div>
+    <div id="review-panel" hidden>
+      <h3 id="review-title"></h3>
+      <div id="review-questions"></div>
+      <div class="row">
+        <button id="btn-publish" class="primary">Publish</button>
+        <button id="btn-unpublish">Back to draft</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAKE -->
+  <section id="view-take" hidden>
+    <h2 id="take-title"></h2>
+    <form id="take-form"></form>
+    <div id="take-result" hidden></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Built with <a href="https://euron.one/code-agent" style="color:var(--accent)">Euron Code</a> · © ENGAGESPHERE TECHNOLOGY PRIVATE LIMITED · MIT</div>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
