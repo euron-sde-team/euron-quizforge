@@ -45,6 +45,71 @@ test("generateQuiz: empty input gives zero questions", () => {
   assert.strictEqual(quiz.questions.length, 0);
 });
 
+test("generateQuiz: auto-detects question count when none is given", () => {
+  // one question per usable sentence, no count passed
+  const text = [
+    "Photosynthesis converts sunlight into chemical energy inside leaves.",
+    "Chlorophyll captures light inside the plant cell structures.",
+    "Xylem carries water upward from the roots to the canopy.",
+    "Phloem distributes sugars produced by the leaf tissues.",
+    "Stomata regulate gas exchange between the plant and air.",
+    "Transpiration pulls water through the narrow vessel walls.",
+  ].join(" ");
+  const quiz = generateQuiz(text);
+  assert.strictEqual(quiz.questions.length, 6, "one question per usable sentence, auto-detected");
+});
+
+// distinct, >=4-char topic words: sentences with a repeated "answer" get
+// deduped, so the fixture must not repeat one.
+const TOPIC_WORDS = ["photosynthesis","chloroplast","transpiration","germination","respiration",
+  "fermentation","nitrogenase","germplasm","cytokinin","callustissue","stomatal","xerophyte",
+  "pollination","meristem","turgidity","osmolarity","phototropism","thigmotropism",
+  "senescence","abscission","glycolysis","krebscycle","chemotaxis","bioluminescence",
+  "sporulation","conjugation","transformant","plasmolysis","cambial","epidermis"];
+
+test("generateQuiz: auto mode has no cap", () => {
+  // each sentence uses a distinct topic word so no question is deduped away
+  const many = TOPIC_WORDS.map((n, i) =>
+    `Topic ${i} in the course covers the process known as ${n}.`).join(" ");
+  const quiz = generateQuiz(many);
+  // every sentence yields one question, well beyond the old cap of 20
+  assert.ok(quiz.questions.length > 20, `expected more than 20 questions, got ${quiz.questions.length}`);
+  assert.strictEqual(quiz.questions.length, extractSentences(many).length);
+});
+
+test("generateQuiz: auto mode is deterministic per seed", () => {
+  const a = generateQuiz(SAMPLE, { seed: 42 });
+  const b = generateQuiz(SAMPLE, { seed: 42 });
+  assert.deepStrictEqual(a.questions, b.questions);
+});
+
+test("generateQuiz: an answer is never one of its own distractors", () => {
+  // the sentence keywords double as the distractor pool; without the fix a
+  // later sentence's keyword can land in an earlier question's options and
+  // the dedupe then silently drops that sentence.
+  const many = TOPIC_WORDS.map((n, i) =>
+    `Topic ${i} in the course covers the process known as ${n}.`).join(" ");
+  for (const seed of [1, 2, 7, 42, 999]) {
+    const quiz = generateQuiz(many, { seed });
+    assert.strictEqual(quiz.questions.length, TOPIC_WORDS.length,
+      `seed ${seed}: every sentence should yield one question`);
+    for (const q of quiz.questions) {
+      const answer = q.options[q.answerIndex];
+      for (let i = 0; i < q.options.length; i++) {
+        if (i !== q.answerIndex) {
+          assert.notStrictEqual(q.options[i].toLowerCase(), answer.toLowerCase(),
+            `seed ${seed}: distractor must not equal the answer`);
+        }
+      }
+    }
+  }
+});
+
+test("generateQuiz: empty input in auto mode gives zero questions", () => {
+  const quiz = generateQuiz("   ");
+  assert.strictEqual(quiz.questions.length, 0);
+});
+
 test("generateQuiz: answer is deterministic per quiz seed", () => {
   const a = generateQuiz(SAMPLE, { count: 3, seed: 42 });
   const b = generateQuiz(SAMPLE, { count: 3, seed: 42 });

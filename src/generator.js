@@ -78,7 +78,8 @@ function pickDistractors(answer, pool, rand) {
     if (!out.some((o) => o.toLowerCase() === w.toLowerCase())) out.push(w);
   }
   // pad if text is too small
-  const pads = ["Option", "Method", "System", "Process", "Factor", "Element"];
+  const pads = ["Option", "Method", "System", "Process", "Factor", "Element",
+    "Apparatus", "Structure", "Mechanism", "Component", "Procedure", "Variant"];
   let p = 0;
   while (out.length < 3) {
     const cand = pads[p % pads.length] + p;
@@ -93,12 +94,14 @@ function pickDistractors(answer, pool, rand) {
  * Fill-in-blank style: one keyword per sentence is hidden; options are
  * that keyword plus 3 distractors from the text; answerIndex is where the
  * keyword sits among the 4 options.
+ * The question count is auto-detected: one question per usable sentence,
+ * with no cap. Pass `count` only to limit it (used by tests/legacy calls).
  * @param {string} text - source material (article, notes, page text)
  * @param {{count?: number, seed?: number}} [opts]
  * @returns {{title: string, questions: {stem: string, options: string[], answerIndex: number, sourceSentence: string}[]}}
  */
 function generateQuiz(text, opts = {}) {
-  const count = Math.max(1, Math.min(opts.count ?? 5, 20));
+  const count = opts.count == null ? Infinity : Math.max(1, opts.count);
   const seed = opts.seed ?? 1;
   const rand = mulberry32(seed);
 
@@ -120,7 +123,13 @@ function generateQuiz(text, opts = {}) {
     // avoid duplicates of the same keyword
     if (questions.some((q) => q.options[q.answerIndex]?.toLowerCase() === keyword.toLowerCase())) continue;
 
-    const distractors = pickDistractors(keyword, pool, rand);
+    // exclude every keyword already used as an answer: the pool doubles as the
+    // distractor source, and a later sentence's keyword landing here would make
+    // the dedupe above drop this sentence entirely.
+    const usedAnswers = new Set(questions.map((q) => q.options[q.answerIndex].toLowerCase()));
+    usedAnswers.add(keyword.toLowerCase());
+    const poolForQuestion = pool.filter((w) => !usedAnswers.has(w.toLowerCase()));
+    const distractors = pickDistractors(keyword, poolForQuestion, rand);
     const options = [keyword, ...distractors];
     // seeded shuffle of options
     for (let i = options.length - 1; i > 0; i--) {
