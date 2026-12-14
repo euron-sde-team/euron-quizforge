@@ -1,0 +1,20 @@
+{
+  "name": "euron-quizforge",
+  "version": "1.0.0",
+  "description": "Turn any text or webpage into a reviewed multiple-choice quiz with an answer key.",
+  "type": "commonjs",
+  "bin": {
+    "euron-quizforge": "server.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/euron-sde-team/euron-quizforge.git"
+  },
+  "homepage": "https://github.com/euron-sde-team/euron-quizforge#readme",
+  "keywords": ["quiz", "education", "learning", "teacher", "assessment", "mcq"]
+}
