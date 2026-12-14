@@ -4,67 +4,147 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Euron QuizForge — text to quiz</title>
+<meta name="description" content="Turn any text into a reviewed multiple-choice quiz with an answer key.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%237c3aed'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EQ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/vendor/css/bulma.min.css">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <header>
-  <div class="wrap">
-    <h1>Euron <span>QuizForge</span></h1>
-    <nav>
-      <a href="#create" class="active" data-view="create">Create</a>
-      <a href="#review" data-view="review">Review</a>
+  <div class="container">
+    <nav class="navbar" role="navigation">
+      <div class="navbar-brand">
+        <a class="navbar-item brand" href="#/create">
+          <span class="brand-mark">Q</span>
+          <span class="brand-text">Euron <b>QuizForge</b></span>
+        </a>
+        <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="main-nav">
+          <span></span><span></span><span></span>
+        </a>
+      </div>
+      <div id="main-nav" class="navbar-menu">
+        <div class="navbar-end">
+          <a href="#/create" class="navbar-item" data-view="create">Create</a>
+          <a href="#/review" class="navbar-item" data-view="review">Review</a>
+          <a href="https://euron.one/code-agent" class="navbar-item euron-link" target="_blank" rel="noopener">Euron Code ↗</a>
+          <a href="#" class="navbar-item theme-toggle" id="theme-toggle" title="Toggle light / dark theme" aria-label="Toggle theme">
+            <span class="theme-icon">🌙</span>
+          </a>
+        </div>
+      </div>
     </nav>
   </div>
 </header>
 
-<main class="wrap">
+<main class="container section">
   <!-- CREATE -->
-  <section id="view-create">
-    <h2>Turn any text into a quiz</h2>
-    <p class="sub">Paste notes or an article. Euron QuizForge drafts multiple-choice questions; you review and publish.</p>
-    <form id="create-form">
-      <label>Quiz title
-        <input type="text" id="q-title" placeholder="e.g. Biology Chapter 3" maxlength="120">
-      </label>
-      <label>Source text
-        <textarea id="q-text" rows="10" placeholder="Paste your notes or article text here..." required></textarea>
-      </label>
-      <div class="row">
-        <label>Questions
-          <input type="number" id="q-count" min="1" max="20" value="5">
-        </label>
-        <button type="submit">Generate quiz</button>
+  <section id="view-create" class="view">
+    <div class="hero-copy">
+      <p class="tag is-primary is-light">text → quiz</p>
+      <h2 class="title">Turn any text into a quiz</h2>
+      <p class="subtitle is-6">Paste notes or an article. QuizForge drafts multiple-choice questions with an
+      answer key — you review them, then publish for students.</p>
+    </div>
+    <form id="create-form" class="box panel-form">
+      <div class="field">
+        <label class="label" for="q-title">Quiz title</label>
+        <div class="control">
+          <input class="input is-medium" type="text" id="q-title" placeholder="e.g. Biology Chapter 3" maxlength="120">
+        </div>
       </div>
-      <p id="create-error" class="error" hidden></p>
+      <div class="field">
+        <label class="label" for="q-text">Source text</label>
+        <div class="control">
+          <textarea class="textarea" id="q-text" rows="8" placeholder="Paste your notes or article text here…" required></textarea>
+        </div>
+        <p class="help">Questions are drafted from sentences in this text.</p>
+      </div>
+      <div class="field is-horizontal">
+        <div class="field-label is-normal">
+          <label class="label" for="q-count">Questions</label>
+        </div>
+        <div class="field-body">
+          <div class="field has-addons count-field">
+            <div class="control">
+              <button type="button" class="button" id="count-down" aria-label="Fewer questions">−</button>
+            </div>
+            <div class="control">
+              <input class="input has-text-centered" type="number" id="q-count" min="1" max="20" value="5">
+            </div>
+            <div class="control">
+              <button type="button" class="button" id="count-up" aria-label="More questions">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="field is-grouped is-grouped-right mt-4">
+        <div class="control">
+          <button class="button is-primary is-medium" type="submit">
+            <span class="icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.7L19.5 10l-5.6 1.3L12 17l-1.9-5.7L4.5 10l5.6-1.3z"/></svg></span>
+            <span>Generate quiz</span>
+          </button>
+        </div>
+      </div>
+      <p id="create-error" class="help is-danger mt-3" hidden></p>
     </form>
   </section>
 
   <!-- REVIEW -->
-  <section id="view-review" hidden>
-    <h2>Quizzes</h2>
-    <p class="sub">Review drafts, edit questions, then publish for students.</p>
+  <section id="view-review" class="view" hidden>
+    <div class="hero-copy">
+      <h2 class="title">Quizzes</h2>
+      <p class="subtitle is-6">Review drafts, correct the answer key, then publish for students.</p>
+    </div>
     <div id="quiz-list"></div>
-    <div id="review-panel" hidden>
-      <h3 id="review-title"></h3>
-      <div id="review-questions"></div>
-      <div class="row">
-        <button id="btn-publish" class="primary">Publish</button>
-        <button id="btn-unpublish">Back to draft</button>
+    <div id="review-panel" class="box" hidden>
+      <div class="level is-mobile">
+        <div class="level-left">
+          <div>
+            <h3 class="title is-5" id="review-title"></h3>
+            <span id="review-status" class="tag"></span>
+          </div>
+        </div>
+        <div class="level-right">
+          <div class="buttons">
+            <button id="btn-unpublish" class="button is-light">Back to draft</button>
+            <button id="btn-publish" class="button is-success">Publish</button>
+          </div>
+        </div>
       </div>
+      <hr>
+      <div id="review-questions"></div>
     </div>
   </section>
 
   <!-- TAKE -->
-  <section id="view-take" hidden>
-    <h2 id="take-title"></h2>
+  <section id="view-take" class="view" hidden>
+    <div class="hero-copy">
+      <p class="tag is-success is-light">published quiz</p>
+      <h2 class="title" id="take-title"></h2>
+      <p class="subtitle is-6">Pick one answer per question, then submit to see your score and the answer key.</p>
+    </div>
     <form id="take-form"></form>
-    <div id="take-result" hidden></div>
+    <div id="take-result" class="box" hidden></div>
+  </section>
+
+  <!-- NOT FOUND -->
+  <section id="view-404" class="view" hidden>
+    <div class="has-text-centered" style="padding:3rem 1rem">
+      <p class="display-emoji">🔍</p>
+      <h2 class="title is-4">Quiz not found</h2>
+      <p class="subtitle is-6">It may have been deleted. Head back and pick another.</p>
+      <a href="#/review" class="button is-primary mt-3">Back to quizzes</a>
+    </div>
   </section>
 </main>
 
 <footer>
-  <div class="wrap">Built with <a href="https://euron.one/code-agent" style="color:var(--accent)">Euron Code</a> · © ENGAGESPHERE TECHNOLOGY PRIVATE LIMITED · MIT</div>
+  <div class="container">
+    Built with <a href="https://euron.one/code-agent">Euron Code</a> · © ENGAGESPHERE TECHNOLOGY PRIVATE LIMITED · MIT
+  </div>
 </footer>
+
+<div id="toast-root" class="toast-root"></div>
 
 <script src="/app.js"></script>
 </body>
