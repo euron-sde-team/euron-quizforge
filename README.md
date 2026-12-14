@@ -54,9 +54,12 @@ PORT is configurable: `PORT=8080 npm start`.
 
 <table>
   <tr>
-    <td width="33%"><img src="docs/assets/screenshots/01-create.png" alt="Create view"><br><sub><b>Create.</b> Paste notes, pick a question count, generate.</sub></td>
-    <td width="33%"><img src="docs/assets/screenshots/02-review.png" alt="Review view"><br><sub><b>Review.</b> Quizzes list with status; published ones get a Take button.</sub></td>
-    <td width="33%"><img src="docs/assets/screenshots/03-take.png" alt="Take view"><br><sub><b>Take.</b> Students answer; score and answer key on submit.</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/01-create.png" alt="Create view (light)"><br><sub><b>Create.</b> Paste notes, pick a question count, generate — in the light theme.</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/02-create-dark.png" alt="Create view (dark)"><br><sub><b>Dark theme.</b> One click in the navbar switches; the choice is remembered.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/03-review.png" alt="Review view"><br><sub><b>Review.</b> Quizzes list with status; open a quiz to correct the answer key, then publish.</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/04-take.png" alt="Take view"><br><sub><b>Take.</b> Students answer; score and answer key on submit.</sub></td>
   </tr>
 </table>
 
