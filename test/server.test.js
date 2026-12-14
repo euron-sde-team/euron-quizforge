@@ -97,3 +97,48 @@ test("POST /api/quizzes/:id/submit: scores published quiz only", async () => {
     assert.strictEqual(sub.data.score, sub.data.total);
   } finally { server.close(); }
 });
+
+// --- request-derived behaviour tests: "no cap and auto detect and all things" ---
+
+test("POST /api/quizzes: auto-detects count when no count field is sent", async () => {
+  // the UI no longer sends a count field at all; the server must detect it
+  const { server, port } = await startTestServer();
+  try {
+    const text = [
+      "Photosynthesis converts sunlight into chemical energy inside leaves.",
+      "Chlorophyll captures light inside the plant cell structures.",
+      "Xylem carries water upward from the roots to the canopy.",
+      "Phloem distributes sugars produced by the leaf tissues.",
+    ].join(" ");
+    const r = await req(port, "POST", "/api/quizzes", { title: "Auto", text });
+    assert.strictEqual(r.status, 201);
+    assert.strictEqual(r.data.quiz.questionCount, r.data.quiz.questions.length);
+    assert.strictEqual(r.data.quiz.questionCount, 4, "one question per usable sentence, auto-detected");
+  } finally { server.close(); }
+});
+
+test("POST /api/quizzes: no cap on question count", async () => {
+  // the old cap was 20; a text with more usable sentences must still yield all of them
+  const { server, port } = await startTestServer();
+  try {
+    const words = ["photosynthesis","chloroplast","transpiration","germination","respiration",
+      "fermentation","nitrogenase","germplasm","cytokinin","callustissue","stomatal","xerophyte",
+      "pollination","meristem","turgidity","osmolarity","phototropism","thigmotropism",
+      "senescence","abscission","glycolysis","krebscycle","chemotaxis","bioluminescence",
+      "sporulation","conjugation","transformant","plasmolysis"];
+    const text = words.map((n, i) => `Topic ${i} in the course covers the process known as ${n}.`).join(" ");
+    const r = await req(port, "POST", "/api/quizzes", { title: "NoCap", text });
+    assert.strictEqual(r.status, 201);
+    assert.ok(r.data.quiz.questions.length > 20,
+      `expected more than 20 questions (old cap), got ${r.data.quiz.questions.length}`);
+    assert.strictEqual(r.data.quiz.questionCount, r.data.quiz.questions.length);
+  } finally { server.close(); }
+});
+
+test("POST /api/quizzes: missing text is an error case", async () => {
+  const { server, port } = await startTestServer();
+  try {
+    const r = await req(port, "POST", "/api/quizzes", {});
+    assert.strictEqual(r.status, 400);
+  } finally { server.close(); }
+});
