@@ -50,13 +50,20 @@ function escapeHtml(s) {
 }
 
 // ---- create ----
-const countInput = $("#q-count");
-function bumpCount(delta) {
-  const next = Math.min(20, Math.max(1, (Number(countInput.value) || 5) + delta));
-  countInput.value = next;
+// question count is auto-detected: no field, just a live hint of how many
+// questions the current text supports (one per usable sentence).
+const countHint = $("#count-hint");
+function updateCountHint() {
+  const text = $("#q-text").value;
+  const sentences = text.split(/(?<=[.!?])\s+/)
+    .map((s) => s.replace(/\s+/g, " ").trim())
+    .filter((s) => s.length >= 20 && s.split(/\s+/).length >= 5);
+  countHint.textContent = sentences.length === 0
+    ? "Auto-detected: paste text with at least 5-word sentences."
+    : `Auto-detected: ${sentences.length} question${sentences.length === 1 ? "" : "s"} from this text.`;
 }
-$("#count-down").addEventListener("click", () => bumpCount(-1));
-$("#count-up").addEventListener("click", () => bumpCount(1));
+$("#q-text").addEventListener("input", updateCountHint);
+updateCountHint();
 
 $("#create-form").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -69,11 +76,10 @@ $("#create-form").addEventListener("submit", async (e) => {
     const data = await api("POST", "/api/quizzes", {
       title: $("#q-title").value,
       text: $("#q-text").value,
-      count: Number(countInput.value) || 5,
     });
     toast(`Draft created — ${data.quiz.questionCount} questions`);
     $("#create-form").reset();
-    countInput.value = 5;
+    updateCountHint();
     await loadReview();
     openReview(data.quiz.id);
     showView("review");
@@ -192,9 +198,10 @@ $("#btn-publish").addEventListener("click", async () => {
       questions: reviewQuiz.questions,
       status: "published",
     });
-    toast("Quiz published — students can take it now");
     reviewQuiz.status = "published";
     await loadReview();
+    openReview(reviewQuiz.id);
+    toast("Quiz published — students can take it now");
   } catch (err) {
     toast(err.message, "error");
   }
@@ -204,9 +211,10 @@ $("#btn-unpublish").addEventListener("click", async () => {
   if (!reviewQuiz) return;
   try {
     await api("PUT", `/api/quizzes/${reviewQuiz.id}`, { status: "draft" });
-    toast("Moved back to draft", "success");
     reviewQuiz.status = "draft";
     await loadReview();
+    openReview(reviewQuiz.id);
+    toast("Moved back to draft", "success");
   } catch (err) {
     toast(err.message, "error");
   }

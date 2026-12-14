@@ -29,11 +29,13 @@ test("POST /api/quizzes: generates quiz from text", async () => {
   const { server, port } = await startTestServer();
   try {
     const text = "Photosynthesis is the process by which green plants convert sunlight into energy. Chlorophyll is the pigment that captures light in plant cells.";
-    const r = await req(port, "POST", "/api/quizzes", { title: "Bio", text, count: 2 });
+    const r = await req(port, "POST", "/api/quizzes", { title: "Bio", text });
     assert.strictEqual(r.status, 201);
     assert.ok(r.data.quiz.id);
     assert.strictEqual(r.data.quiz.status, "draft");
     assert.ok(r.data.quiz.questions.length >= 1);
+    assert.strictEqual(r.data.quiz.questionCount, r.data.quiz.questions.length,
+      "created quiz must carry questionCount so the UI can show it");
   } finally { server.close(); }
 });
 

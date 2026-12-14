@@ -50,7 +50,7 @@ function createServer(opts = {}) {
   async function handleApi(req, res, url) {
     const parts = url.pathname.split("/").filter(Boolean); // ["api", ...]
 
-    // POST /api/quizzes  {title?, text, count?, seed?, source?}
+    // POST /api/quizzes  {title?, text, seed?, source?} — count auto-detected (one per sentence); pass `count` only to cap it
     if (req.method === "POST" && url.pathname === "/api/quizzes") {
       let body;
       try { body = await readBody(req); } catch (e) { return sendJson(res, 400, { error: e.message }); }
@@ -59,7 +59,7 @@ function createServer(opts = {}) {
       const quiz = generateQuiz(text, { count: body.count, seed: body.seed });
       if (quiz.questions.length === 0) return sendJson(res, 422, { error: "could not generate questions from this text" });
       const created = store.createQuiz({ title: body.title || "Untitled quiz", questions: quiz.questions, source: body.source });
-      return sendJson(res, 201, { quiz: created });
+      return sendJson(res, 201, { quiz: { ...created, questionCount: created.questions.length } });
     }
 
     // GET /api/quizzes
