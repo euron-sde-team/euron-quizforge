@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="euron-quizforge: turn any text into a reviewed multiple-choice quiz" width="100%">
+  <img src="docs/assets/banner.svg" alt="quizforge: turn any text into a reviewed multiple-choice quiz" width="100%">
 </p>
 
 <p align="center">
@@ -9,9 +9,9 @@
   <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-zero-2ea44f?style=flat">
   <img alt="Tests" src="https://img.shields.io/badge/tests-22_passing-34d399?style=flat">
   <br>
-  <a href="https://github.com/euron-sde-team/euron-quizforge/stargazers"><img alt="Star this repo" src="https://img.shields.io/github/stars/euron-sde-team/euron-quizforge?style=social&label=Star%20this%20repo"></a>
-  <a href="https://github.com/euron-sde-team/euron-quizforge/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/euron-sde-team/euron-quizforge?style=flat&color=6d28d9"></a>
-  <a href="https://github.com/euron-sde-team/euron-quizforge/pulls"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-34d399?style=flat"></a>
+  <a href="https://github.com/euron-sde-team/quizforge/stargazers"><img alt="Star this repo" src="https://img.shields.io/github/stars/euron-sde-team/quizforge?style=social&label=Star%20this%20repo"></a>
+  <a href="https://github.com/euron-sde-team/quizforge/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/euron-sde-team/quizforge?style=flat&color=6d28d9"></a>
+  <a href="https://github.com/euron-sde-team/quizforge/pulls"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-34d399?style=flat"></a>
   <a href="https://euron.one/code-agent"><img alt="Built with Euron Code" src="https://img.shields.io/badge/built_with-Euron_Code-6d28d9?style=flat"></a>
 </p>
 
@@ -23,7 +23,7 @@
   <b><a href="#-tests">Tests</a></b>
 </p>
 
-**euron-quizforge** turns any text — lecture notes, an article, a study guide —
+**quizforge** turns any text — lecture notes, an article, a study guide —
 into a multiple-choice quiz with an answer key. A teacher reviews and edits the
 generated questions, publishes the quiz, and students take it for an instant
 score. Built with zero dependencies: Node's built-in `http` server, a JSON-file
@@ -32,8 +32,8 @@ store, and a plain HTML/CSS/JS frontend.
 ## ⚡ Quickstart
 
 ```bash
-git clone https://github.com/euron-sde-team/euron-quizforge.git
-cd euron-quizforge
+git clone https://github.com/euron-sde-team/quizforge.git
+cd quizforge
 npm start          # no npm install needed — zero dependencies
 # open http://localhost:3700
 ```

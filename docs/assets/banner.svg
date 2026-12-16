@@ -12,7 +12,7 @@
   <rect width="1280" height="320" fill="url(#bg)"/>
   <rect x="0" y="316" width="1280" height="4" fill="url(#accent)"/>
   <g font-family="Menlo, Monaco, 'Courier New', monospace">
-    <text x="640" y="126" text-anchor="middle" fill="#ece7f8" font-size="52" font-weight="bold">euron-quizforge</text>
+    <text x="640" y="126" text-anchor="middle" fill="#ece7f8" font-size="52" font-weight="bold">quizforge</text>
     <text x="640" y="176" text-anchor="middle" fill="#b9a8e8" font-size="22">Turn any text into a reviewed multiple-choice quiz with an answer key</text>
     <text x="640" y="228" text-anchor="middle" fill="#7c6aa8" font-size="17">draft → teacher review → publish → student scoring · zero dependencies · built with Euron Code</text>
   </g>
