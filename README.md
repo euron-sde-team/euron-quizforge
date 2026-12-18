@@ -7,7 +7,7 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0e7490?style=flat"></a>
   <img alt="Node.js" src="https://img.shields.io/badge/Node.js-18+-339933?style=flat&logo=nodedotjs&logoColor=white">
   <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-zero-2ea44f?style=flat">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-22_passing-34d399?style=flat">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-30_passing-34d399?style=flat">
   <br>
   <a href="https://github.com/euron-sde-team/quizforge/stargazers"><img alt="Star this repo" src="https://img.shields.io/github/stars/euron-sde-team/quizforge?style=social&label=Star%20this%20repo"></a>
   <a href="https://github.com/euron-sde-team/quizforge/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/euron-sde-team/quizforge?style=flat&color=6d28d9"></a>
@@ -76,13 +76,23 @@ PORT is configurable: `PORT=8080 npm start`.
 ## 🧪 Tests
 
 ```bash
-npm test    # 22 tests, node:test, no dependencies, no network
+npm test    # 30 tests, node:test, no dependencies, no network
 ```
 
 Covering sentence extraction, seeded deterministic generation (same seed →
 same quiz; answer never appears in the stem), the JSON store (create/review/
 publish/submit/scoring, persistence across restarts), and the HTTP API
 (including 400/404/409 paths) against an ephemeral-port server.
+
+## 🏗️ Architecture
+
+QuizForge is a single zero-dependency Node process: a built-in `http` server
+serves a plain HTML/CSS/JS frontend plus a JSON API, quiz generation is seeded
+and deterministic (same seed → same quiz), and every side effect — the
+generator, the JSON store, the server — takes injected dependencies so the
+test suite runs offline against an ephemeral-port server and a temp-file store.
+
+Full architecture document → [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 <h3 align="center">Built with Euron Code</h3>
 
@@ -105,6 +115,7 @@ publish/submit/scoring, persistence across restarts), and the HTTP API
 - [Screenshots](#️-screenshots)
 - [API](#-api)
 - [Tests](#-tests)
+- [Architecture](docs/ARCHITECTURE.md)
 - [Contributing](#-contributing)
 - [License](#-license)
 
