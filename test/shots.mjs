@@ -100,17 +100,23 @@ await until(`location.hash.startsWith("#/review/")`);
 await ev(`window.scrollTo(0, 0)`);
 await save("02-review");
 
-// get quiz id + submit a mixed attempt
-const { quiz } = await api("/api/quizzes").then((d) => ({ quiz: d.quizzes[0] }));
+// Pick the FIRST quiz: quizzes[0] may be a leftover draft, and the take view
+// refuses drafts (that silently left the take/result frames identical).
+const quiz = quizzes.find((z) => z.status === "published") ?? quizzes[0];
 const full = await api(`/api/quizzes/${quiz.id}`);
 const n = full.questions.length;
-// answer all correct except the last question
-const answers = full.questions.map((_, i) => (i === n - 1 ? 1 : full.questions[i].correctIndex));
+// answer all incorrect (for a visible mixed result):
+// pick the option that is NOT correctIndex for each question and is != -1
+const answers = full.questions.map((q) => {
+  const wrong = q.options.findIndex((_, oi) => oi !== q.correctIndex);
+  return wrong >= 0 ? wrong : 0;
+});
 const attempt = await api(`/api/quizzes/${quiz.id}/submit`, "POST", { answers });
 
 // 04 — take view
 await ev(`location.hash = "#/take/${quiz.id}"`);
 await until(`document.querySelectorAll("#take-form input[type=radio]").length > 0`);
+await sleep(500); // let the option-transition animation finish before capture
 // select the correct option for each question (first radio group)
 await ev(`
   (() => {
@@ -125,14 +131,25 @@ await ev(`window.scrollTo(0, 0)`);
 await save("03-take");
 
 // 05 — submit + score result
-await until(`document.querySelector("#take-form button")`);
+// the submit button is async (POST /submit before the result renders):
+// wait until the result actually appears, not just until it becomes visible
+for (let i = 0; i < 60; i++) {
+  if (await ev(`document.querySelector("#take-form button")`)) break;
+  await sleep(300);
+}
 await ev(`document.querySelector("#take-form button").click()`);
-await until(`!document.querySelector("#take-result").hidden`);
+await until(`!document.querySelector("#take-result").hidden && document.querySelector("#take-result").textContent.trim().length > 0`);
+await sleep(600); // let the score-panel reveal animation finish
 await ev(`window.scrollTo(0, 0)`);
 await save("04-result");
 
 // 06 — dark theme on review
+// restore the light theme first: the theme choice is persisted, so a previous
+// dark run would otherwise leave the whole capture dark
+await ev(`document.documentElement.dataset.theme === "dark" && document.querySelector("#theme-toggle").click()`);
+await until(`document.documentElement.dataset.theme !== "dark"`);
 await ev(`document.querySelector("#theme-toggle").click()`);
+await until(`document.documentElement.dataset.theme === "dark"`);
 await ev(`location.hash = "#/review/${quiz.id}"`);
 await until(`!document.querySelector("#view-review").hidden`);
 await sleep(400);
